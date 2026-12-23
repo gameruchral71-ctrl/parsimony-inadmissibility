@@ -10,7 +10,7 @@ their two cherries, site-pattern probabilities are summed over internal states,
 parsimony scores come from brute force over internal states, and nonnegativity of
 the gain polynomial is certified by exact (rational) Bernstein coefficients on [0,1]^7.
 
-Run:  python3 verify.py        (needs sympy; takes about a minute)
+Run:  python3 verify_cfn5.py        (needs sympy; takes about two minutes)
 """
 import itertools, sys
 from fractions import Fraction as Fr
@@ -154,7 +154,6 @@ def main():
         for v in Counter(d).values(): mult //= factorial(v)
         changed.append((d, mult, r, mp_rule(data)))
     print("data sets (unordered, up to complement) where the rule differs from MP:", len(changed))
-    probs = {}
     allok = True
     pt = {s: sp.Rational(1, 3) + sp.Rational(i, 17) for i, s in enumerate(TH)}  # interior test point
     for t in range(15):

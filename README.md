@@ -1,5 +1,7 @@
 # Maximum parsimony is inadmissible: one of Mike Steel's US$100 phylogenetics conjectures
 
+[![checks](https://github.com/gameruchral71-ctrl/parsimony-inadmissibility/actions/workflows/checks.yml/badge.svg)](https://github.com/gameruchral71-ctrl/parsimony-inadmissibility/actions/workflows/checks.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Credit.** The idea of tackling an open problem in biology came from **Tugsuu** (Uchral's sister).
 The literature search, the computations and the proofs below were done by **Claude** (an AI model by
 Anthropic) in a project run by Uchral. Nothing here has been reviewed by an expert yet.
@@ -81,12 +83,36 @@ of the problem and on the model.
   closed, ML would also be inadmissible. Under Jukes–Cantor, the search finds a rule beating ML at 4 taxa
   and 3 sites, also resting on ML ties.
 
+## Rerunning the checks
+
+You need Python 3.10 or newer.
+
+```bash
+git clone https://github.com/gameruchral71-ctrl/parsimony-inadmissibility && cd parsimony-inadmissibility
+pip install -r requirements.txt pytest
+python3 verify_jc4.py              # exact proof of Result 1, seconds
+python3 verify_cfn5.py             # exact proof of Result 2, about 2 minutes
+python3 verify_ml_cfn4.py          # conditional ML result and numerical tie check, about a minute
+python3 simulate_jc4.py            # Monte Carlo check of Result 1, about 90 seconds
+python3 -m pytest                  # fast tests, including rules that must be rejected
+```
+
+The three `verify_*.py` scripts exit non-zero on failure. GitHub Actions runs all of this on every
+pull request and every push to `main` (with a shorter simulation).
+
 ## Files
 
-* `verify_jc4.py`: exact proof of Result 1 (seconds).
-* `verify_cfn5.py`: exact proof of Result 2 (about 2 minutes).
+* `verify_jc4.py`: exact proof of Result 1.
+* `verify_cfn5.py`: exact proof of Result 2.
 * `verify_ml_cfn4.py`: the conditional ML result and the numerical tie check.
 * `simulate_jc4.py`: Monte Carlo check of Result 1.
+* `tests/`: fast tests of the verifier.
 * `search/`: linear-programming search code that found the rules (equivariant LP over site-pattern data).
+  Run it from inside `search/`, with n taxa and k sites, for example `python3 elp.py 4 2 200`,
+  `python3 jc.py 4 2`, or `python3 bernlp.py 4 2 && python3 bernsolve.py 4 2 mp`. `mllp.py` needs the
+  output of `ml2.py`. Results are saved as `.npy` and `.pkl` files in the current directory.
 
-Requirements: Python 3 with `sympy` (verification) and `numpy`, `scipy` (search, simulation).
+## Licence
+
+Code in this repository is released under the [MIT License](LICENSE). To cite it, see
+[CITATION.cff](CITATION.cff). Bug reports are welcome as GitHub issues.
