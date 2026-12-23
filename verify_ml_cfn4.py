@@ -100,7 +100,6 @@ def main():
     from math import factorial
     from collections import Counter
     datasets = list(itertools.combinations_with_replacement(range(len(CLASSES)), 4))
-    kinds = Counter()
     changed = []
     for d in datasets:
         dd = tuple(CLASSES[i] for i in d)
@@ -144,8 +143,12 @@ def main():
             pt = [Fr(v).limit_denominator(8) for v in best.x]
             exact = sp.nsimplify(Lsym.subs({TH[i]: sp.Rational(pt[i].numerator, pt[i].denominator) for i in range(5)}))
             vals.append(exact)
+            allok &= -best.fun <= np.log(float(exact)) + 1e-9   # no restart may exceed the exact value
             print(f"  {name} tree {TREES[t]}: numerical sup {np.exp(-best.fun):.12f}; exact value {exact} at point {[str(p) for p in pt]}")
         print("   -> exact values equal for all three trees:", len(set(vals)) == 1)
+        allok &= len(set(vals)) == 1
+    print("ALL CHECKS PASSED (Part A exact, conditional on the ties; Part B numerical)" if allok else "CHECKS FAILED")
+    return 0 if allok else 1
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

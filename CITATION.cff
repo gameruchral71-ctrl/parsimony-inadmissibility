@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this code or result, please cite it as below. It has not been peer-reviewed."
+title: "Maximum parsimony is inadmissible: exact proofs for two cases of Steel's conjecture"
+type: software
+authors:
+  - family-names: Nyam-Osor
+    given-names: Uchral
+license: MIT
+repository-code: "https://github.com/gameruchral71-ctrl/parsimony-inadmissibility"
+abstract: >-
+  Exact computer verification that maximum parsimony with uniform tie-breaking is
+  inadmissible under Jukes-Cantor (4 taxa, 2 sites) and CFN (5 taxa, 3 sites). Mike Steel
+  had already received other solutions; no priority is claimed. The proofs and code were
+  produced by Claude (Anthropic's AI model) in a project directed by Uchral Nyam-Osor.

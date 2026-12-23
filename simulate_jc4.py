@@ -1,7 +1,9 @@
 # Monte Carlo check: simulate JC on 4-taxon trees, compare MP(uniform ties) with the new rule.
-import numpy as np, itertools
+# Run:  python3 simulate_jc4.py [N=200000]     (N samples per tree; about 90 seconds by default)
+import sys
+import numpy as np
 from fractions import Fraction as Fr
-from verify_jc4 import TREES, ps, mp, new_rule, canon
+from verify_jc4 import TREES, mp, new_rule, canon
 W=(Fr(1,3),Fr(2,9),Fr(1,18),Fr(1,18))
 rng=np.random.default_rng(42)
 def sim_site(ti,th):
@@ -20,9 +22,9 @@ def probs(d):
     return cache[key]
 for th in [np.array([0.9,0.9,0.3,0.3,0.5]),np.array([0.3,0.3,0.3,0.3,0.6]),np.array([0.5,0.2,0.5,0.2,0.4])]:
     for ti in range(3):
-        N=200000; smp=0; snew=0
+        N=int(sys.argv[1]) if len(sys.argv)>1 else 200000; smp=0; snew=0
         for _ in range(N):
             d=(sim_site(ti,th),sim_site(ti,th))
             m,r=probs(d)
             smp+=float(m.get(ti,0)); snew+=float(r.get(ti,0))
-        print('theta',th,'true',TREES[ti],'P(correct) MP=%.4f new=%.4f diff=%+.4f (se ~%.4f)'%(smp/N,snew/N,(snew-smp)/N,0.0015))
+        print('theta',th,'true',TREES[ti],'P(correct) MP=%.4f new=%.4f diff=%+.4f (se ~%.4f)'%(smp/N,snew/N,(snew-smp)/N,0.0015*(200000/N)**0.5))

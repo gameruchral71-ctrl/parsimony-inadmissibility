@@ -1,0 +1,75 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: python3 -m pytest -v
+
+  verify:
+    name: ${{ matrix.command }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        command:
+          - verify_jc4.py
+          - verify_cfn5.py
+          - verify_ml_cfn4.py
+          - simulate_jc4.py 20000
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python3 ${{ matrix.command }}
+
+  search:
+    name: search scripts still run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run each script on the smallest case
+        working-directory: search
+        run: |
+          python3 elp.py 4 2 200
+          python3 elp2.py 4 2 all
+          python3 robust.py 4 2 2
+          python3 jc.py 4 2 500
+          python3 ml2.py 4 2
+          python3 mllp.py 4 2
+          python3 bernlp.py 4 2
+          python3 bernsolve.py 4 2 mp
